@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Göz Takip Egzersizleri</title>
+    <style>
+        :root {
+            --bg-dark: #1a1a2e;
+            --bg-panel: #2c3e50;
+            --text-light: #ecf0f1;
+            --accent-blue: #2196F3;
+            --accent-green: #27ae60;
+            --accent-red: #e74c3c;
+            --accent-cyan: #00fff5;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        
+        body, html { width: 100%; height: 100%; overflow: hidden; background-color: var(--bg-dark); }
+
+        /* Ekran Yönetimi */
+        .screen {
+            display: none;
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
+        .screen.active { display: flex; }
+
+        /* Giriş Ekranı */
+        #intro-screen {
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background-color: #1a1a2e;
+            color: white;
+        }
+        h1 { color: var(--accent-cyan); font-size: 32px; margin-bottom: 10px; }
+        .subtitle { color: #aaaaaa; font-size: 14px; margin-bottom: 30px; }
+        
+        .btn-group { display: flex; gap: 15px; }
+        button {
+            padding: 15px 40px;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+            color: white;
+        }
+        .btn-info { background-color: #4ecdc4; }
+        .btn-info:hover { background-color: #5fe8dd; }
+        .btn-start { background-color: #e94560; }
+        .btn-start:hover { background-color: #ff6b81; }
+        .btn-close { background-color: #4ecdc4; }
+        
+        /* Bilgi Ekranı */
+        #info-screen { flex-direction: column; background-color: #f8f9fa; }
+        .header-panel {
+            background-color: var(--bg-panel);
+            height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            flex-shrink: 0;
+        }
+        .scroll-area {
+            flex: 1;
+            overflow-y: auto;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        .info-card {
+            background: white;
+            padding: 20px;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .info-title { color: var(--bg-panel); font-weight: bold; font-size: 14px; }
+        .info-desc { color: #34495e; font-size: 12px; margin-top: 8px; }
+        .info-source { color: #7f8c8d; font-size: 11px; font-style: italic; margin-top: 6px; }
+        .footer-panel {
+            background-color: #ecf0f1;
+            height: 80px;
+            display: flex;
+            align-items: center;
+            padding: 0 40px;
+            justify-content: space-between;
+            flex-shrink: 0;
+        }
+        .btn-back { background-color: #3498db; font-size: 12px; padding: 10px 30px; }
+
+        /* Egzersiz Ekranı */
+        #exercise-screen { flex-direction: row; }
+        
+        #canvas-container {
+            flex: 1;
+            position: relative;
+            background-color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        canvas { display: block; }
+        
+        #timer-display {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: var(--accent-red);
+            font-size: 24px;
+            font-weight: bold;
+            z-index: 10;
+            pointer-events: none;
+        }
+
+        #continue-btn {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: var(--accent-green);
+            display: none;
+            z-index: 20;
+        }
+
+        #sidebar {
+            width: 320px;
+            background-color: var(--bg-panel);
+            display: flex;
+            flex-direction: column;
+            color: var(--text-light);
+            flex-shrink: 0;
+        }
+        .sidebar-header {
+            height: 70px;
+            background-color: #34495e;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        .controls-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 15px;
+        }
+        .control-group { margin-bottom: 20px; }
+        .control-label { font-size: 13px; font-weight: bold; margin-bottom: 10px; display: block; }
+        
+        .radio-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+            font-size: 11px;
+            background-color: #34495e;
+            padding: 5px;
+            border-radius: 3px;
+            cursor: pointer;
+        }
+        .radio-item input { margin-right: 10px; }
+        
+        .separator { height: 2px; background-color: #34495e; margin: 10px 0; }
+        
+        .btn-menu { background-color: #95a5a6; width: 100%; border-radius: 0; font-size: 12px; }
+        
+        #fullscreen-btn {
+            position: absolute;
+            top: 20px;
+            right: 340px;
+            width: 50px;
+            height: 50px;
+            background-color: #3498db;
+            color: white;
+            font-size: 24px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        #fullscreen-btn:hover { background-color: #2980b9; }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            #exercise-screen { flex-direction: column-reverse; }
+            #sidebar { width: 100%; height: 200px; }
+            #fullscreen-btn { top: 10px; right: 10px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="intro-screen" class="screen active">
+        <h1>👁️ GÖZ EGZERSİZİ PROGRAMI</h1>
+        <p class="subtitle">Dijital Göz Yorgunluğu İçin Bilimsel Egzersizler</p>
+        <div class="btn-group">
+            <button class="btn-info" onclick="showScreen('info-screen')">BİLGİ</button>
+            <button class="btn-start" onclick="startExercise()">BAŞLA</button>
+            <button class="btn-close" onclick="window.close()">KAPAT</button>
+        </div>
+    </div>
+
+    <div id="info-screen" class="screen">
+        <div class="header-panel">
+            <h2>📚 Hareketler ve Bilimsel Açıklamalar</h2>
+        </div>
+        <div class="scroll-area" id="info-content">
+            </div>
+        <div class="footer-panel">
+            <button class="btn-back" onclick="showScreen('intro-screen')">← Geri</button>
+            <div style="text-align: right;">
+                <div style="font-size: 11px; font-weight: bold; color: #2c3e50;">👥 Hazırlayanlar:</div>
+                <div style="font-size: 10px; color: #34495e;">Ahmet Sami Aysin • Ege Tat</div>
+            </div>
+        </div>
+    </div>
+
+    <div id="exercise-screen" class="screen">
+        <div id="canvas-container">
+            <canvas id="animCanvas"></canvas>
+            <div id="timer-display"></div>
+            <button id="continue-btn" onclick="continueExercise()">▶ Devam Et</button>
+            <button id="fullscreen-btn" onclick="toggleFullScreen()">⛶</button>
+        </div>
+        
+        <div id="sidebar">
+            <div class="sidebar-header">⚙️ Kontrol Paneli</div>
+            <div class="controls-content">
+                <label class="control-label">Hareketler</label>
+                <div id="movements-list">
+                    </div>
+                
+                <div class="separator"></div>
+                
+                <label class="control-label">Renk Seçimi</label>
+                <div id="themes-list">
+                    <label class="radio-item">
+                        <input type="radio" name="theme" value="light" checked onchange="changeTheme('white', '#2196F3')">
+                        Aydınlık Mod
+                    </label>
+                    <label class="radio-item">
+                        <input type="radio" name="theme" value="dark" onchange="changeTheme('black', 'white')">
+                        Karanlık Mod
+                    </label>
+                </div>
+            </div>
+            <button class="btn-menu" onclick="returnToMenu()">← Ana Menü</button>
+        </div>
+    </div>
+
+    <script>
+        // --- VERİLER ---
+        const hareketler = [
+            "Aşağı–Yukarı (Dikey Takip)",
+            "Sağ–Sol (Yatay Takip)",
+            "Çapraz Sol-Sağ (↖↘ Diagonal)",
+            "Çapraz Sağ-Sol (↗↙ Diagonal)",
+            "Dairesel / Çember (Dairesel Takip)",
+            "Ters Dairesel / Çember (Saat Yönü Tersine)",
+            "Sekiz / Sonsuz (Figure-8 / Infinity Takip)",
+            "Kutu / Kare (Box / Square Takip)",
+            "X-Pattern (Yukarı Çapraz + Aşağı Çapraz)",
+            "Spiral (Spiral Takip)"
+        ];
+
+        const hizCarpanlari = {
+            0: 1.2, 1: 1.2, 2: 1.0, 3: 1.0, 4: 0.8,
+            5: 0.8, 6: 0.5, 7: 0.9, 8: 0.7, 9: 0.6
+        };
+
+        const bilgiMetni = {
+            0: ["Dikey göz hareketleri, ekstraoküler kasların farklı bölgelerini aktive ederek uzun süre aynı noktaya sabit bakıştan kaynaklanan kas yorgunluğunu azaltır.", "Rosenfield, M. (2011). Ophthalmic & Physiological Optics."],
+            1: ["Yatay takip hareketleri medial ve lateral rektus kaslarında kan dolaşımını artırarak göz kaslarının gerginliğini azaltır.", "Portello, J. K., et al. (2012)."],
+            2: ["Sol üstten sağ alta çapraz göz hareketi, göz kaslarını simetrik çalıştırır ve farklı yönlerde tarama sağlar.", "Sheppard, A. L. & Wolffsohn, J. (2018)."],
+            3: ["Sağ üstten sol alta çapraz göz hareketi, tamamlayıcı çapraz kas gruplarını çalıştırır ve göz koordinasyonunu geliştirir.", "Sheppard, A. L. & Wolffsohn, J. (2018)."],
+            4: ["Dairesel göz hareketleri tüm ekstraoküler kasların koordineli çalışmasını sağlar, göz kaslarında esneklik artışı yaratır.", "American Optometric Association (AOA)."],
+            5: ["Dairesel göz hareketlerinin tersi yönünde yapılan bu hareket, tüm ekstraoküler kasların koordineli çalışmasını sağlar.", "American Optometric Association (AOA)."],
+            6: ["Gözleri yatay 'sonsuzluk' işareti şeklinde hareket ettirmek, hem yatay hem dikey kas gruplarını ritmik olarak çalıştırır.", "Leigh & Zee (2015)."],
+            7: ["Gözler sağ → aşağı → sol → yukarı yönlerde bir 'kutu' çizerek hareket ettirilir.", "AOA – Computer Vision Syndrome Guidelines."],
+            8: ["Gözlerle büyük bir 'X' çizilir: sol üst → sağ alt → sağ üst → sol alt.", "Sheedy & Gowrisankaran (2011)."],
+            9: ["Gözlerin geniş bir çemberden merkeze doğru küçülen spiral çizmesi veya tersini yapması.", "Leigh & Zee – Eye Movement Control."]
+        };
+
+        // --- DURUM DEĞİŞKENLERİ ---
+        let seciliHareketIndex = 0;
+        let animasyonId = null;
+        let zaman = 0.0;
+        let sonZaman = 0;
+        let sayacBaslangic = 0;
+        let sureBitti = false;
+        const sayacSure = 30;
+        
+        // Canvas Ayarları
+        const canvas = document.getElementById('animCanvas');
+        const ctx = canvas.getContext('2d');
+        let bgRenk = "white";
+        let noktaRenk = "#2196F3";
+
+        // --- BAŞLANGIÇ AYARLARI ---
+        function init() {
+            // Bilgi ekranını doldur
+            const infoContainer = document.getElementById('info-content');
+            hareketler.forEach((hareket, idx) => {
+                if (bilgiMetni[idx]) {
+                    const [aciklama, kaynak] = bilgiMetni[idx];
+                    infoContainer.innerHTML += `
+                        <div class="info-card">
+                            <div class="info-title">${idx + 1}. ${hareket}</div>
+                            <div class="info-desc">${aciklama}</div>
+                            <div class="info-source">📖 ${kaynak}</div>
+                        </div>
+                    `;
+                }
+            });
+
+            // Hareket listesini doldur
+            const hareketListesi = document.getElementById('movements-list');
+            hareketler.forEach((hareket, idx) => {
+                hareketListesi.innerHTML += `
+                    <label class="radio-item">
+                        <input type="radio" name="movement" value="${idx}" ${idx===0 ? 'checked' : ''} onchange="hareketDegisti(${idx})">
+                        ${hareket}
+                    </label>
+                `;
+            });
+
+            window.addEventListener('resize', resizeCanvas);
+        }
+
+        // --- EKRAN YÖNETİMİ ---
+        function showScreen(id) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+        }
+
+        function startExercise() {
+            showScreen('exercise-screen');
+            resizeCanvas();
+            hareketDegisti(seciliHareketIndex);
+        }
+
+        function returnToMenu() {
+            stopAnimation();
+            showScreen('intro-screen');
+        }
+
+        function toggleFullScreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen();
+            } else {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                }
+            }
+        }
+
+        // --- EGZERSİZ MANTIĞI ---
+        function resizeCanvas() {
+            const container = document.getElementById('canvas-container');
+            canvas.width = container.clientWidth;
+            canvas.height = container.clientHeight;
+        }
+
+        function hareketDegisti(index) {
+            seciliHareketIndex = index;
+            zaman = 0.0;
+            sureBitti = false;
+            sayacBaslangic = Date.now();
+            document.getElementById('continue-btn').style.display = 'none';
+            if (!animasyonId) {
+                sonZaman = Date.now();
+                loop();
+            }
+        }
+
+        function changeTheme(bg, dot) {
+            bgRenk = bg;
+            noktaRenk = dot;
+            document.getElementById('canvas-container').style.backgroundColor = bg;
+        }
+
+        function continueExercise() {
+            sureBitti = false;
+            sayacBaslangic = Date.now();
+            document.getElementById('continue-btn').style.display = 'none';
+            sonZaman = Date.now();
+            loop();
+        }
+
+        function stopAnimation() {
+            if (animasyonId) {
+                cancelAnimationFrame(animasyonId);
+                animasyonId = null;
+            }
+        }
+
+        // --- ANİMASYON DÖNGÜSÜ ---
+        function loop() {
+            if (sureBitti) {
+                animasyonId = null;
+                return;
+            }
+
+            const simdi = Date.now();
+            const dt = (simdi - sonZaman) / 1000; // Saniye cinsinden delta time
+            sonZaman = simdi;
+
+            // Zamanı güncelle
+            const hiz = hizCarpanlari[seciliHareketIndex] || 1.0;
+            zaman += dt * (hiz * 1.5);
+
+            // Çizim
+            draw();
+            
+            // Sayaç
+            updateTimer();
+
+            animasyonId = requestAnimationFrame(loop);
+        }
+
+        function updateTimer() {
+            const gecen = (Date.now() - sayacBaslangic) / 1000;
+            const kalan = Math.max(0, sayacSure - Math.floor(gecen));
+            const timerLabel = document.getElementById('timer-display');
+
+            if (kalan > 0) {
+                timerLabel.innerText = `⏱ ${kalan} saniye`;
+            } else {
+                timerLabel.innerText = "✓ Süre doldu!";
+                sureBitti = true;
+                stopAnimation();
+                document.getElementById('continue-btn').style.display = 'block';
+            }
+        }
+
+        function draw() {
+            // Arka planı temizle
+            ctx.fillStyle = bgRenk;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            const w = canvas.width;
+            const h = canvas.height;
+            const cx = w / 2;
+            const cy = h / 2;
+            const r = Math.min(w, h) * 0.42;
+
+            let x = cx;
+            let y = cy;
+
+            // Hareket Matematiği (Python kodundan port edildi)
+            // Python'daki math.sin, math.cos -> Math.sin, Math.cos
+            
+            switch(seciliHareketIndex) {
+                case 0: // Dikey
+                    y = cy + r * Math.sin(zaman * 1.2);
+                    break;
+                case 1: // Yatay
+                    x = cx + (w * 0.45) * Math.sin(zaman * 1.2);
+                    break;
+                case 2: // Çapraz Sol-Sağ
+                {
+                    const dongu = (zaman * 0.5) % 2.0;
+                    if (dongu < 1.0) {
+                        const p = dongu;
+                        x = cx - r + 2 * r * p;
+                        y = cy - r + 2 * r * p;
+                    } else {
+                        const p = dongu - 1.0;
+                        x = cx + r - 2 * r * p;
+                        y = cy + r - 2 * r * p;
+                    }
+                    break;
+                }
+                case 3: // Çapraz Sağ-Sol
+                {
+                    const dongu = (zaman * 0.5) % 2.0;
+                    if (dongu < 1.0) {
+                        const p = dongu;
+                        x = cx + r - 2 * r * p;
+                        y = cy - r + 2 * r * p;
+                    } else {
+                        const p = dongu - 1.0;
+                        x = cx - r + 2 * r * p;
+                        y = cy + r - 2 * r * p;
+                    }
+                    break;
+                }
+                case 4: // Dairesel
+                    x = cx + r * Math.cos(zaman);
+                    y = cy + r * Math.sin(zaman);
+                    break;
+                case 5: // Ters Dairesel
+                    x = cx + r * Math.cos(zaman);
+                    y = cy - r * Math.sin(zaman);
+                    break;
+                case 6: // Sekiz
+                    x = cx + (r * 1.3) * Math.sin(zaman * 0.9);
+                    y = cy + (r * 0.7) * Math.sin(zaman * 1.8);
+                    break;
+                case 7: // Kutu
+                {
+                    const toplam = 4.0;
+                    const faz = (zaman * 0.8) % toplam;
+                    const kenar = Math.floor(faz);
+                    const konum = faz - kenar;
+                    
+                    if (kenar === 0) {
+                        x = cx + r; y = cy - r + 2 * r * konum;
+                    } else if (kenar === 1) {
+                        x = cx + r - 2 * r * konum; y = cy + r;
+                    } else if (kenar === 2) {
+                        x = cx - r; y = cy + r - 2 * r * konum;
+                    } else {
+                        x = cx - r + 2 * r * konum; y = cy - r;
+                    }
+                    break;
+                }
+                case 8: // X-Pattern
+                {
+                    const dongu = (zaman * 0.5) % 4.0;
+                    if (dongu < 1.0) {
+                        const p = dongu;
+                        x = cx - r + 2 * r * p; y = cy - r + 2 * r * p;
+                    } else if (dongu < 2.0) {
+                        const p = dongu - 1.0;
+                        x = cx + r; y = cy + r - 2 * r * p;
+                    } else if (dongu < 3.0) {
+                        const p = dongu - 2.0;
+                        x = cx + r - 2 * r * p; y = cy - r + 2 * r * p;
+                    } else {
+                        const p = dongu - 3.0;
+                        x = cx - r; y = cy + r - 2 * r * p;
+                    }
+                    break;
+                }
+                case 9: // Spiral
+                {
+                    const spiralLoop = 8.0;
+                    const timeLoop = (zaman * 0.4) % spiralLoop;
+                    let radius;
+                    if (timeLoop < spiralLoop / 2) {
+                        const p = timeLoop / (spiralLoop / 2);
+                        radius = r * (1.0 - p);
+                    } else {
+                        const p = (timeLoop - spiralLoop / 2) / (spiralLoop / 2);
+                        radius = r * p;
+                    }
+                    const aci = zaman * 3.0;
+                    x = cx + radius * Math.cos(aci);
+                    y = cy + radius * Math.sin(aci);
+                    break;
+                }
+            }
+
+            // Noktayı Çiz
+            ctx.beginPath();
+            ctx.arc(x, y, 10, 0, Math.PI * 2);
+            ctx.fillStyle = noktaRenk;
+            ctx.fill();
+        }
+
+        // Başlat
+        init();
+
+    </script>
+</body>
+</html>
